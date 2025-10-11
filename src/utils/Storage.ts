@@ -11,6 +11,7 @@ export default class Storage {
   userFile = 'user.json';
   transactions = 'transactions.json';
   accounts = 'accounts.json';
+  logsFolder = 'logs';
 
   constructor(username: string) {
     this.username = username;
@@ -22,11 +23,19 @@ export default class Storage {
     return join(__dirname, '../..', 'zenmoney-content', this.username);
   }
 
-  checkDirectory() {
-    const userDir = this.getUserDir();
-    if (!fs.existsSync(userDir)) {
-      fs.mkdirSync(userDir, { recursive: true });
+  getLogsDir() {
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = dirname(__filename);
+    return join(__dirname, '../..', 'zenmoney-content', this.username, this.logsFolder);
+  }
+
+  checkDirectory(dir?: string) {
+    let directory = dir || this.getUserDir();
+    let isExist = fs.existsSync(directory);
+    if (isExist) {
+      return;
     }
+    fs.mkdirSync(directory, { recursive: true });
   }
 
   getUser(): UserModel | null {
@@ -258,6 +267,14 @@ export default class Storage {
     let array = data.merchant || [];
     let found = array.find((m: Merchant) => m.title.toLowerCase() === title.toLowerCase());
     return found || null;
-    const localPath = join(this.getUserDir(), 'merchants.json')
+  }
+
+  saveLog(filename: string, content: object) {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    this.checkDirectory(this.getLogsDir());
+
+    const logFile = join(this.getLogsDir(), `${filename}-${timestamp}.json`);
+    let str = JSON.stringify(content);
+    fs.writeFileSync(logFile, str, 'utf8');
   }
 }

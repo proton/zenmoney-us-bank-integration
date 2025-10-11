@@ -25,16 +25,27 @@ export class CompareTransactionsWithBank {
 		bankTransactions.sort((a, b) => {
 			return +new Date(b.date) - +new Date(a.date);
 		});
-		let startDate = bankTransactions[bankTransactions.length - 1].date;
-		let endDate = bankTransactions[0].date;
+		let startDateText = bankTransactions[bankTransactions.length - 1].date;
+		let endDateText = bankTransactions[0].date;
+
+		let maxDaysDiff = 3;
+		let startDate = createDateWithoutTimeZone(startDateText);
+		// startDate.setUTCDate(startDate.getUTCDate() - maxDaysDiff);
+		let endDate = createDateWithoutTimeZone(endDateText);
+		// endDate.setUTCDate(endDate.getUTCDate() + maxDaysDiff);
 
 		let zenTransactions = zen.getTransactions({
-			startDate: createDateWithoutTimeZone(startDate),
-			endDate: createDateWithoutTimeZone(endDate),
+			startDate,
+			endDate,
 			bankAccountId: accountId,
 		});
 
-		const { missingInZenmoney, extraInZenmoney } = compareForBank(zenTransactions, bankTransactions, accountId);
+		const { missingInZenmoney, extraInZenmoney } = compareForBank(
+			zenTransactions,
+			bankTransactions,
+			accountId,
+			maxDaysDiff
+		);
 
 		if (missingInZenmoney.length) {
 			logger.debug(
@@ -91,7 +102,7 @@ export class CompareTransactionsWithBank {
 			case 'csv':
 				const { parseCSVToBankTx } = await import('./csvParser.ts');
 				let title = account.title.toLowerCase();
-				let invertSign = title.includes('amex') || title.includes('american express');
+				let invertSign = title.includes('amex') || title.includes('american express') || title.includes('discover');
 				return await parseCSVToBankTx(filePath, invertSign);
 			case 'qif':
 				return await this.parseQifFile(filePath);

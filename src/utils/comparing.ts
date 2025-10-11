@@ -9,9 +9,9 @@ export type BankComparisonResult = {
 export function compareForBank(
 	zenTransactions: Transaction[],
 	bankTransactions: BankTransaction[],
-	relativeToAccountId: string
+	relativeToAccountId: string,
+	maxDaysDiff: number = 3
 ): BankComparisonResult {
-	const maxDaysDiff = 2;
 	const zenByAmount = new Map<number, Transaction[]>();
 	for (const tx of zenTransactions) {
 		const amount = extractZenTransactionAmount(tx, relativeToAccountId);
@@ -21,15 +21,14 @@ export function compareForBank(
 	}
 
 	// Prepare matched trackers
-	const matchedZen = new Set<Transaction>();
-	const matchedBank = new Set<BankTransaction>();
+	const matchedZen = new Map<string, Transaction>();
 	const missingInZenmoney: BankTransaction[] = [];
 
 	// Match bank → Zenmoney
 	for (const bankTx of bankTransactions) {
 		const candidates = zenByAmount.get(bankTx.amount) ?? [];
 		const viable = candidates
-			.filter(z => !matchedZen.has(z))
+			.filter(z => !matchedZen.has(z.id))
 			.map(z => ({
 				tx: z,
 				diff: daysDiff(createDateWithoutTimeZone(z.date), createDateWithoutTimeZone(bankTx.date))
@@ -38,15 +37,14 @@ export function compareForBank(
 			.sort((a, b) => a.diff - b.diff);
 
 		if (viable.length > 0) {
-			matchedZen.add(viable[0].tx);
-			matchedBank.add(bankTx);
+			matchedZen.set(viable[0].tx.id, viable[0].tx);
 		} else {
 			missingInZenmoney.push(bankTx);
 		}
 	}
 
 	// Any Zenmoney tx not matched is extra
-	const extraInZenmoney = zenTransactions.filter(z => !matchedZen.has(z));
+	let extraInZenmoney = zenTransactions.filter(z => !matchedZen.has(z.id));
 
 	return { missingInZenmoney, extraInZenmoney };
 }

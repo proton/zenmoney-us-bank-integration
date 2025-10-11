@@ -109,6 +109,8 @@ export default class Zenmoney {
 
       if (serverTimestamp == 0) {
         this.storage.saveInitialDiff(data);
+      } else {
+        this.storage.saveLog('diff', data);
       }
 
       // TODO: Tags
@@ -122,7 +124,7 @@ export default class Zenmoney {
       }
 
       this.user.serverTimestamp = data.serverTimestamp;
-      this.saveUser()
+      this.saveUser();
     } catch (err) {
       logger.error('Syncronization failed:', err);
       throw err;
