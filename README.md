@@ -46,6 +46,7 @@ npm start
 - American Express (Amex) - download CSV from [link](https://global.americanexpress.com/activity) -> Download -> select "CSV"
 - Discover - download CSV from [link](https://card.discover.com/cardmembersvcs/statements/app/activity#/recent) -> View Activity & Statements -> Download -> select "CSV"
 - SoFi - [link](https://www.sofi.com/my/money/account/more/export-transaction-history) -> Select Account -> Select date range -> press "Export"
+- Apple Card - download CSV from Apple wallet -> Balance Details -> Select last Statement -> press "Export Transactions"
 
 ## Other integration options
 - [Plaid](https://plaid.com) - can be opened for personal use.

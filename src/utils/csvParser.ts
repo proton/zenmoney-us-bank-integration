@@ -8,38 +8,31 @@ export async function parseCSVToBankTx(filePath: string, invertSign: boolean = f
 	const rl = createInterface({ input: inStream, crlfDelay: Infinity });
 
 	const results: BankTransaction[] = [];
-	let idxDate: number, idxDesc: number, idxAmt: number;
+	let idxDate: number = -1, idxDesc: number = -1, idxAmt: number = -1;
 	let first = true;
 
 	for await (const line of rl) {
 		if (first) {
-			const cols = line.split(',').map(c => c.trim());
-			first = false;
-			const findColIdx = (needle: string) => {
-				return cols.findIndex(col => {
-					return col.trim().toLowerCase().includes(needle);
-				});
-			};
-			idxDate = findColIdx('date');
-			idxDesc = findColIdx('description');
-			idxAmt = findColIdx('amount');
+			const result = findColumnsIndex(line);
+			idxDate = result.idxDate;
+			idxDesc = result.idxDesc;
+			idxAmt = result.idxAmt;
 			const missing = [];
 			if (idxDate < 0) missing.push('Date');
 			if (idxAmt < 0) missing.push('Amount');
 			if (missing.length) {
 				throw new Error(`Missing required column(s): ${missing.join(', ')}`);
 			}
+
+			first = false;
 			continue;
 		}
 		// to support commas in description
 		const cols = splitCSVLine(line);
 		const localDate = cols[idxDate];
 		const date = toISODateString(localDate);
-		const comment = typeof idxDesc === 'number' ? cols[idxDesc] : '';
-		let amount = parseFloat(cols[idxAmt]);
-		if (Number.isNaN(amount)) {
-			throw new Error(`Invalid amount on line: "${line}"`);
-		}
+		const comment = idxDesc >= 0 ? cols[idxDesc] : '';
+		let amount = parseAmount(cols[idxAmt]);
 		if (invertSign) {
 			amount *= -1;
 		}
@@ -47,6 +40,24 @@ export async function parseCSVToBankTx(filePath: string, invertSign: boolean = f
 	}
 
 	return results;
+}
+
+function findColumnsIndex(line: string): { idxDate: number; idxDesc: number; idxAmt: number } {
+	const cols = line.split(',').map(c => c.trim());
+	const findColIdx = (needle: string) => {
+		return cols.findIndex(col => {
+			return col.trim().toLowerCase().includes(needle);
+		});
+	};
+	const idxDate = findColIdx('date');
+	const descColumnNames = ['description', 'name', 'payee'];
+	let idxDesc = -1;
+	for (const colName of descColumnNames) {
+		idxDesc = findColIdx(colName);
+		if (idxDesc >= 0) break;
+	}
+	const idxAmt = findColIdx('amount');
+	return { idxDate, idxDesc, idxAmt };
 }
 
 export function splitCSVLine(line: string): string[] {
@@ -69,4 +80,14 @@ export function splitCSVLine(line: string): string[] {
 	}
 	result.push(cur.trim());
 	return result;
+}
+
+function parseAmount(amountStr: string): number {
+	// Remove any currency symbols and commas
+	const cleaned = amountStr.replace(/[^0-9.-]/g, '');
+	const amount = parseFloat(cleaned);
+	if (Number.isNaN(amount)) {
+		throw new Error(`Invalid amount: "${amountStr}"`);
+	}
+	return amount;
 }

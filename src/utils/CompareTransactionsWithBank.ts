@@ -102,7 +102,7 @@ export class CompareTransactionsWithBank {
 			case 'csv':
 				const { parseCSVToBankTx } = await import('./csvParser.ts');
 				let title = account.title.toLowerCase();
-				let invertSign = title.includes('amex') || title.includes('american express') || title.includes('discover');
+				let invertSign = title.includes('amex') || title.includes('american express') || title.includes('discover') || title.includes('apple');
 				return await parseCSVToBankTx(filePath, invertSign);
 			case 'qif':
 				return await this.parseQifFile(filePath);
