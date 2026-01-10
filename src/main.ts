@@ -4,6 +4,8 @@ import fs from 'fs';
 import { logger } from './utils/Logger.ts';
 import { CompareTransactionsWithBank } from './utils/CompareTransactionsWithBank.ts';
 import { CompareTwoUserAccounts } from './utils/CompareTwoUserAccounts.ts';
+import { CreateFromJSON } from './utils/CreateFromJSON.ts';
+import { normalizePath } from './utils/path.ts';
 
 class Main {
     private zenmoney: Zenmoney;
@@ -52,13 +54,7 @@ class Main {
                     return errorMessage;
                 }
 
-                if (path.startsWith('\'') || path.startsWith('\"')) {
-                    path = path.slice(1, -1);
-                }
-
-                if (path.endsWith('\'') || path.endsWith('\"')) {
-                    path = path.slice(0, -1);
-                }
+                path = normalizePath(path);
 
                 return fs.existsSync(path)
                     ? true
@@ -66,13 +62,7 @@ class Main {
             }
         }]);
 
-        if (filePath.startsWith('\'') || filePath.startsWith('\"')) {
-            filePath = filePath.slice(1, -1);
-        }
-
-        if (filePath.endsWith('\'') || filePath.endsWith('\"')) {
-            filePath = filePath.slice(0, -1);
-        }
+        filePath = normalizePath(filePath);
 
         let accounts = await this.zenmoney.getAccounts();
 
@@ -103,6 +93,15 @@ class Main {
         await compare.setup();
     }
 
+    async createFromJson() {
+        const create = new CreateFromJSON(this.zenmoney);
+        try {
+            await create.start();
+        } catch (error) {
+            logger.error('Error creating transactions from JSON:', error);
+        }
+    }
+
     async showMenu() {
         const { action } = await inquirer.prompt([
             {
@@ -110,8 +109,9 @@ class Main {
                 name: 'action',
                 message: 'What would you like to do?',
                 choices: [
-                    { name: 'Import transactions from a bank file', value: 'syncFromFile' },
-                    { name: 'Compare and sync with another user', value: 'syncWithAnotherUser' },
+                    { name: '🏦 Import transactions from a bank file', value: 'syncFromFile' },
+                    { name: '👥 Compare and sync with another user', value: 'syncWithAnotherUser' },
+                    { name: '📋 Create transactions from JSON', value: 'createFromJson' },
                     { name: 'Exit', value: 'exit' },
                 ]
             }
@@ -124,6 +124,10 @@ class Main {
                 break;
             case 'syncWithAnotherUser':
                 await this.syncWithAnotherUser();
+                await this.showMenu();
+                break;
+            case 'createFromJson':
+                await this.createFromJson();
                 await this.showMenu();
                 break;
             default:

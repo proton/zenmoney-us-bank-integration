@@ -39,6 +39,12 @@ export function toISODateString(text: string): string {
         return `${yyyy}-${mm}-${dd}`;
     }
 
+    // If in MM/DD/YY
+    if (/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(trimmed)) {
+        const [mm, dd, yy] = trimmed.split('/').map(s => s.padStart(2, '0'));
+        return `20${yy}-${mm}-${dd}`;
+    }
+
     throw new Error(`Unrecognized date format: "${text}"`);
 }
 

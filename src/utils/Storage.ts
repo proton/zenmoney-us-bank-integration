@@ -3,7 +3,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { logger } from './Logger.ts';
 import { createDateWithoutTimeZone } from './date.ts';
-import type { Account, AccountFilter, Merchant, StorageFilter, Transaction, UserModel } from './typing.ts';
+import type { Account, AccountFilter, CategoryTag, Merchant, StorageFilter, Transaction, UserModel } from './typing.ts';
 
 export default class Storage {
   username: string;
@@ -267,6 +267,17 @@ export default class Storage {
     let array = data.merchant || [];
     let found = array.find((m: Merchant) => m.title.toLowerCase() === title.toLowerCase());
     return found || null;
+  }
+
+  getTags(): CategoryTag[] {
+    const localPath = join(this.getUserDir(), this.diffFILE);
+    if (!fs.existsSync(localPath)) {
+      logger.error('Diff file not found');
+      return [];
+    }
+    let data = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    let tags = data.tag || [];
+    return tags;
   }
 
   saveLog(filename: string, content: object) {

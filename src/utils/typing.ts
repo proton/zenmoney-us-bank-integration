@@ -169,3 +169,9 @@ export type Merchant = {
     user: number,
     title: string,
 }
+
+export type CategoryTag = {
+    id: string,
+    title: string,
+    parent: string | null,
+}

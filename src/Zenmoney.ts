@@ -1,6 +1,6 @@
 import Storage from './utils/Storage.ts';
 import { logger } from './utils/Logger.ts';
-import type { Account, AccountFilter, DiffUpdateData, Merchant, StorageFilter, Transaction, UserModel } from './utils/typing.ts';
+import type { Account, AccountFilter, CategoryTag, DiffUpdateData, Merchant, StorageFilter, Transaction, UserModel } from './utils/typing.ts';
 
 export default class Zenmoney {
   username: string;
@@ -145,5 +145,9 @@ export default class Zenmoney {
 
   getMerchant(title: string): Merchant | null {
     return this.storage.getMerchant(title);
+  }
+
+  getTags(): CategoryTag[] {
+    return this.storage.getTags();
   }
 }

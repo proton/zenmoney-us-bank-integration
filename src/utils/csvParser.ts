@@ -83,6 +83,9 @@ export function splitCSVLine(line: string): string[] {
 }
 
 function parseAmount(amountStr: string): number {
+	if (!amountStr || amountStr.trim() === '') {
+		return 0;
+	}
 	// Remove any currency symbols and commas
 	const cleaned = amountStr.replace(/[^0-9.-]/g, '');
 	const amount = parseFloat(cleaned);
