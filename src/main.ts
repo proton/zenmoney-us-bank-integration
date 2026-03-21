@@ -64,7 +64,7 @@ class Main {
 
         filePath = normalizePath(filePath);
 
-        let accounts = await this.zenmoney.getAccounts();
+        let accounts = await this.zenmoney.getAccounts({ archive: false, inBalance: true });
 
         const { choice } = await inquirer.prompt([{
             type: 'list',
@@ -81,11 +81,15 @@ class Main {
             return;
         }
 
-        await new CompareTransactionsWithBank().compare(
-            this.zenmoney,
-            account.id,
-            filePath
-        );
+        try {
+            await new CompareTransactionsWithBank().compare(
+                this.zenmoney,
+                account.id,
+                filePath
+            );
+        } catch (error) {
+            logger.error('Error comparing transactions with bank:', error);
+        }
     }
 
     async syncWithAnotherUser() {

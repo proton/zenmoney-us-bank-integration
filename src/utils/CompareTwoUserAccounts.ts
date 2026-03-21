@@ -1,4 +1,4 @@
-import { type Transaction, type TransactionUpdateType } from "./typing.ts";
+import { type AccountType, type Transaction, type TransactionUpdateType } from "./typing.ts";
 import { logger, debugStringForTransaction } from "./Logger.ts";
 import { convertAccountToUpdate, convertBankTransaction, createDebtTransaction } from './converter.ts';
 import inquirer from 'inquirer';
@@ -118,7 +118,7 @@ export class CompareTwoUserAccounts {
       throw new Error("Right Zenmoney not set");
     }
 
-    let debtAccountType = 'debt';
+    let debtAccountType: AccountType = 'debt';
     let leftDebtAccount = this.left.getAccounts({ type: debtAccountType })[0];
     let rightDebtAccount = this.right.getAccounts({ type: debtAccountType })[0];
 

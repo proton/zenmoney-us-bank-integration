@@ -154,6 +154,8 @@ export type StorageFilter = {
 export type AccountFilter = {
     title?: string,
     type?: AccountType,
+    inBalance?: boolean,
+    archive?: boolean,
 }
 
 export type UserModel = {

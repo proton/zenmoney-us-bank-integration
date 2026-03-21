@@ -102,7 +102,8 @@ export default class Zenmoney {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+        let responseText = await response.text();
+        throw new Error(`HTTP error ${response.status}: ${response.statusText} - ${responseText}`);
       }
 
       const data = await response.json();

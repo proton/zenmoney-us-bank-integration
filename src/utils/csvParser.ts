@@ -27,16 +27,19 @@ export async function parseCSVToBankTx(filePath: string, invertSign: boolean = f
 			first = false;
 			continue;
 		}
-		// to support commas in description
-		const cols = splitCSVLine(line);
-		const localDate = cols[idxDate];
-		const date = toISODateString(localDate);
-		const comment = idxDesc >= 0 ? cols[idxDesc] : '';
-		let amount = parseAmount(cols[idxAmt]);
-		if (invertSign) {
-			amount *= -1;
+		try {
+			const cols = splitCSVLine(line);
+			const localDate = cols[idxDate];
+			const date = toISODateString(localDate);
+			const comment = idxDesc >= 0 ? cols[idxDesc] : '';
+			let amount = parseAmount(cols[idxAmt]);
+			if (invertSign) {
+				amount *= -1;
+			}
+			results.push({ date, comment, amount });
+		} catch (e) {
+			console.warn(`Skipping line due to parse error: ${line}\nError: ${(e as Error).message}`);
 		}
-		results.push({ date, comment, amount });
 	}
 
 	return results;
@@ -56,7 +59,12 @@ function findColumnsIndex(line: string): { idxDate: number; idxDesc: number; idx
 		idxDesc = findColIdx(colName);
 		if (idxDesc >= 0) break;
 	}
-	const idxAmt = findColIdx('amount');
+	const amountColumnNames = ['amount', 'debit'];
+	let idxAmt = -1;
+	for (const colName of amountColumnNames) {
+		idxAmt = findColIdx(colName);
+		if (idxAmt >= 0) break;
+	}
 	return { idxDate, idxDesc, idxAmt };
 }
 
@@ -84,12 +92,12 @@ export function splitCSVLine(line: string): string[] {
 
 function parseAmount(amountStr: string): number {
 	if (!amountStr || amountStr.trim() === '') {
-		return 0;
+		throw new Error(`Empty amount`); return 0;
 	}
 	// Remove any currency symbols and commas
 	const cleaned = amountStr.replace(/[^0-9.-]/g, '');
 	const amount = parseFloat(cleaned);
-	if (Number.isNaN(amount)) {
+	if (Number.isNaN(amount) || amount === 0) {
 		throw new Error(`Invalid amount: "${amountStr}"`);
 	}
 	return amount;

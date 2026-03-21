@@ -98,17 +98,34 @@ export class CompareTransactionsWithBank {
 
 	async loadTransactions(filePath: string, account: Account): Promise<BankTransaction[]> {
 		let ext = filePath.split('.').pop()?.toLowerCase();
+		let transactions: BankTransaction[] = [];
 		switch (ext) {
 			case 'csv':
 				const { parseCSVToBankTx } = await import('./csvParser.ts');
 				let title = account.title.toLowerCase();
-				let invertSign = title.includes('amex') || title.includes('american express') || title.includes('discover') || title.includes('apple');
-				return await parseCSVToBankTx(filePath, invertSign);
+				let banksForInvdertSign = ['amex', 'american express', 'discover', 'city'];
+				let invertSign = banksForInvdertSign.some(bank => title.includes(bank));
+				transactions = await parseCSVToBankTx(filePath, invertSign);
+				break;
 			case 'qif':
-				return await this.parseQifFile(filePath);
+				transactions = await this.parseQifFile(filePath);
+				break;
 			default:
 				throw new Error(`Unsupported file extension: ${ext}`);
 		}
+
+		let skipTxWithComments = [
+			'Account Hold for Open Authorization',
+			'Reversal of General Account Hold',
+		];
+
+		transactions = transactions.filter(tx => {
+			if (tx.comment) {
+				return !skipTxWithComments.some(skipComment => tx.comment.includes(skipComment));
+			}
+			return true;
+		});
+		return transactions;
 	}
 
 	async parseQifFile(filePath: string): Promise<BankTransaction[]> {

@@ -13,7 +13,7 @@
 		"editor.formatOnSave": true
 	},
 
-    "typescript.preferences.quoteStyle": "single",
+	"js/ts.preferences.quoteStyle": "single",
 
     // --- Files ---
 	"files.trimTrailingWhitespace": true,

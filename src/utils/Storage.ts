@@ -188,24 +188,28 @@ export default class Storage {
       return [];
     }
     let accounts: Account[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    let title = filter.title?.trim().toLowerCase() || '';
+    let archive = filter.archive ?? false;
 
-    var result = accounts;
-    if (Object.keys(filter).length > 0) {
-      let title = filter.title?.trim().toLowerCase() || '';
+    let result = accounts.filter(account => {
+      if (title && !account.title.toLowerCase().includes(title)) {
+        return false;
+      }
 
-      result = accounts.filter(account => {
-        if (title) {
-          if (!account.title.toLowerCase().includes(title)) {
-            return false
-          }
-        }
+      if (filter.type && filter.type !== account.type) {
+        return false;
+      }
 
-        if (filter.type && filter.type !== account.type) {
-          return false
-        }
-        return true;
-      });
-    }
+      if (filter.inBalance && account.inBalance !== filter.inBalance) {
+        return false;
+      }
+
+      if (account.archive !== archive) {
+        return false;
+      }
+
+      return true;
+    });
 
     result.sort((a, b) => {
       return a.title.localeCompare(b.title);

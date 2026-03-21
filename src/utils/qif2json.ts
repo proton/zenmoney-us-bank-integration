@@ -79,7 +79,9 @@ export const parseQIF = (qif: string, options: QifOptions = {}): Qif => {
 	while (line = lines.shift()) {
 		line = line.trim();
 		if (line === '^') {
-			transactions.push(transaction);
+			if (transaction.amount !== 0) {
+				transactions.push(transaction);
+			}
 			transaction = <QIFTransaction>{};
 			continue;
 		}
@@ -149,7 +151,7 @@ export const parseQIF = (qif: string, options: QifOptions = {}): Qif => {
 		transactions.pop();
 	}
 
-	if (Object.keys(transaction).length) {
+	if (Object.keys(transaction).length && transaction.amount !== 0) {
 		transactions.push(transaction);
 	}
 
