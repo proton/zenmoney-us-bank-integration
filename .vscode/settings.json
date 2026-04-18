@@ -1,17 +1,27 @@
 {
     // --- Editor ---
-    "editor.insertSpaces": false,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
     "editor.occurrencesHighlightDelay": 0,
+    "editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit"
+	},
 
     // --- Language Specific ---
     "[typescript]": {
-		"editor.defaultFormatter": "vscode.typescript-language-features",
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.formatOnSave": true
 	},
 	"[javascript]": {
-		"editor.defaultFormatter": "vscode.typescript-language-features",
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.formatOnSave": true
 	},
+
+	"eslint.useFlatConfig": true,
+	"eslint.validate": [
+		"javascript",
+		"typescript"
+	],
 
 	"js/ts.preferences.quoteStyle": "single",
 

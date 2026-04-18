@@ -47,6 +47,7 @@ npm start
 - Discover - download CSV from [link](https://card.discover.com/cardmembersvcs/statements/app/activity#/recent) -> View Activity & Statements -> Download -> select "CSV"
 - SoFi - [link](https://www.sofi.com/my/money/account/more/export-transaction-history) -> Select Account -> Select date range -> press "Export"
 - Apple Card - download CSV from Apple wallet app -> Balance Details -> Select last Statement -> press "Export Transactions"
+- City - download CSV from [link](https://online.citi.com/US/ag/dashboard/credit-card) -> Your Activity -> Download -> select "CSV"
 
 ## Other integration options
 - [Plaid](https://plaid.com) - can be opened for personal use.

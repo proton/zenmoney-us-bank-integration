@@ -1,6 +1,23 @@
-import Storage from './utils/Storage.ts';
-import { logger } from './utils/Logger.ts';
-import type { Account, AccountFilter, CategoryTag, DiffUpdateData, Merchant, StorageFilter, Transaction, UserModel } from './utils/typing.ts';
+import Storage from './utils/storage.ts';
+import { logger } from './utils/logger.ts';
+import type {
+  Account,
+  AccountFilter,
+  CategoryTag,
+  DiffUpdateData,
+  Merchant,
+  StorageFilter,
+  Transaction,
+  UserModel,
+} from './utils/typing.ts';
+
+type SyncDiffPayload = {
+  serverTimestamp: number;
+  currentClientTimezoneOffset: number;
+  currentClientTimestamp: number;
+  transaction?: DiffUpdateData['transactions'];
+  account?: DiffUpdateData['accounts'];
+};
 
 export default class Zenmoney {
   username: string;
@@ -21,15 +38,15 @@ export default class Zenmoney {
   }
 
   headers(withToken = false) {
-    var headers: any = {
-      'accept': '*/*',
+    const headers: Record<string, string> = {
+      accept: '*/*',
       'accept-Encoding': 'gzip',
       'accept-Language': 'en-US,en;q=0.9',
-      'connection': 'keep-alive',
+      connection: 'keep-alive',
       'content-Type': 'application/json',
-      'host': 'api.zenmoney.ru',
-      'user-Agent': 'Zenmoney/i8.5.1-579'
-    }
+      host: 'api.zenmoney.ru',
+      'user-Agent': 'Zenmoney/i8.5.1-579',
+    };
 
     if (withToken && this.user) {
       headers['authorization'] = `Bearer ${this.user.access_token}`;
@@ -55,23 +72,25 @@ export default class Zenmoney {
       code: null,
       email: null,
       locale: null,
-      referrer: null
+      referrer: null,
     };
 
     try {
       const response = await fetch('https://api.zenmoney.ru/oauth2/token/', {
         method: 'POST',
         headers: this.headers(),
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+        throw new Error(
+          `HTTP error ${response.status}: ${response.statusText}`,
+        );
       }
 
       const data = await response.json();
       this.user = Object.assign(this.user || {}, data);
-      this.saveUser()
+      this.saveUser();
     } catch (err) {
       logger.error('Login request failed:', err);
       throw err;
@@ -82,11 +101,11 @@ export default class Zenmoney {
     if (!this.user) {
       throw new Error('Not logged in');
     }
-    let serverTimestamp = this.user && this.user.serverTimestamp || 0;
-    let payload: any = {
+    const serverTimestamp = (this.user && this.user.serverTimestamp) || 0;
+    const payload: SyncDiffPayload = {
       serverTimestamp: serverTimestamp,
       currentClientTimezoneOffset: -240,
-      currentClientTimestamp: Math.round(Date.now() / 1000)
+      currentClientTimestamp: Math.round(Date.now() / 1000),
     };
 
     if (updateData && updateData.transactions) {
@@ -98,12 +117,14 @@ export default class Zenmoney {
       const response = await fetch('https://api.zenmoney.ru/v8/diff/', {
         method: 'POST',
         headers: this.headers(true),
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        let responseText = await response.text();
-        throw new Error(`HTTP error ${response.status}: ${response.statusText} - ${responseText}`);
+        const responseText = await response.text();
+        throw new Error(
+          `HTTP error ${response.status}: ${response.statusText} - ${responseText}`,
+        );
       }
 
       const data = await response.json();
@@ -117,11 +138,11 @@ export default class Zenmoney {
       // TODO: Tags
       const { transaction, account } = data;
       if (!!account && account.length > 0) {
-        this.storage.updateAccounts(account)
+        this.storage.updateAccounts(account);
       }
 
       if (!!transaction && transaction.length > 0) {
-        this.storage.updateTransactions(transaction)
+        this.storage.updateTransactions(transaction);
       }
 
       this.user.serverTimestamp = data.serverTimestamp;

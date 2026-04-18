@@ -1,9 +1,17 @@
 import fs from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { logger } from './Logger.ts';
+import { logger } from './logger.ts';
 import { createDateWithoutTimeZone } from './date.ts';
-import type { Account, AccountFilter, CategoryTag, Merchant, StorageFilter, Transaction, UserModel } from './typing.ts';
+import type {
+  Account,
+  AccountFilter,
+  CategoryTag,
+  Merchant,
+  StorageFilter,
+  Transaction,
+  UserModel,
+} from './typing.ts';
 
 export default class Storage {
   username: string;
@@ -26,12 +34,18 @@ export default class Storage {
   getLogsDir() {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = dirname(__filename);
-    return join(__dirname, '../..', 'zenmoney-content', this.username, this.logsFolder);
+    return join(
+      __dirname,
+      '../..',
+      'zenmoney-content',
+      this.username,
+      this.logsFolder,
+    );
   }
 
   checkDirectory(dir?: string) {
-    let directory = dir || this.getUserDir();
-    let isExist = fs.existsSync(directory);
+    const directory = dir || this.getUserDir();
+    const isExist = fs.existsSync(directory);
     if (isExist) {
       return;
     }
@@ -39,7 +53,7 @@ export default class Storage {
   }
 
   getUser(): UserModel | null {
-    const userFile = join(this.getUserDir(), this.userFile)
+    const userFile = join(this.getUserDir(), this.userFile);
     if (!fs.existsSync(userFile)) {
       return null;
     }
@@ -48,20 +62,20 @@ export default class Storage {
 
   saveUser(data: UserModel) {
     this.checkDirectory();
-    const userFile = join(this.getUserDir(), this.userFile)
+    const userFile = join(this.getUserDir(), this.userFile);
     fs.writeFileSync(userFile, JSON.stringify(data, null, 2), 'utf8');
   }
 
-  saveInitialDiff(data: any) {
+  saveInitialDiff(data: unknown) {
     this.checkDirectory();
-    const diffFile = join(this.getUserDir(), this.diffFILE)
+    const diffFile = join(this.getUserDir(), this.diffFILE);
     fs.writeFileSync(diffFile, JSON.stringify(data, null, 2), 'utf8');
   }
 
   sortTransactions(transactions: Transaction[]) {
     return transactions.sort((a, b) => {
       return +new Date(b.date) - +new Date(a.date);
-    })
+    });
   }
 
   sortSavedTransactions() {
@@ -81,7 +95,11 @@ export default class Storage {
     }
 
     existingTransactions = this.sortTransactions(existingTransactions);
-    fs.writeFileSync(localPath, JSON.stringify(existingTransactions, null, 2), 'utf8');
+    fs.writeFileSync(
+      localPath,
+      JSON.stringify(existingTransactions, null, 2),
+      'utf8',
+    );
   }
 
   updateTransactions(transactions: Transaction[]) {
@@ -89,10 +107,10 @@ export default class Storage {
     const localPath = join(this.getUserDir(), this.transactions);
     let existingTransactions: Transaction[] = [];
 
-    let newTransactions: Transaction[] = [];
-    let deletedTransactions: Transaction[] = [];
+    const newTransactions: Transaction[] = [];
+    const deletedTransactions: Transaction[] = [];
 
-    transactions.forEach(item => {
+    transactions.forEach((item) => {
       if (item.deleted) {
         deletedTransactions.push(item);
       } else {
@@ -102,7 +120,11 @@ export default class Storage {
 
     if (!fs.existsSync(localPath)) {
       existingTransactions = this.sortTransactions(newTransactions);
-      fs.writeFileSync(localPath, JSON.stringify(existingTransactions, null, 2), 'utf8');
+      fs.writeFileSync(
+        localPath,
+        JSON.stringify(existingTransactions, null, 2),
+        'utf8',
+      );
       return;
     }
 
@@ -114,22 +136,26 @@ export default class Storage {
     }
 
     for (const item of deletedTransactions) {
-      let insertIdx = existingTransactions.findIndex(el => el.id === item.id);
+      const insertIdx = existingTransactions.findIndex(
+        (el) => el.id === item.id,
+      );
       if (insertIdx !== -1) {
         existingTransactions.splice(insertIdx, 1);
       }
     }
 
     for (const item of newTransactions) {
-      const existingIdx = existingTransactions.findIndex(tx => tx.id === item.id);
+      const existingIdx = existingTransactions.findIndex(
+        (tx) => tx.id === item.id,
+      );
       if (existingIdx !== -1) {
         existingTransactions[existingIdx] = item;
       } else {
         let index = 0;
-        let newDate = new Date(item.date);
+        const newDate = new Date(item.date);
         while (index < existingTransactions.length) {
-          let existingItem = existingTransactions[index];
-          let existingDate = new Date(existingItem.date);
+          const existingItem = existingTransactions[index];
+          const existingDate = new Date(existingItem.date);
           if (newDate >= existingDate) {
             break;
           }
@@ -139,7 +165,11 @@ export default class Storage {
       }
     }
 
-    fs.writeFileSync(localPath, JSON.stringify(existingTransactions, null, 2), 'utf8');
+    fs.writeFileSync(
+      localPath,
+      JSON.stringify(existingTransactions, null, 2),
+      'utf8',
+    );
   }
 
   updateAccounts(accounts: Account[]) {
@@ -147,7 +177,11 @@ export default class Storage {
     let existingAccounts: Account[] = [];
     if (!fs.existsSync(localPath)) {
       existingAccounts = accounts;
-      fs.writeFileSync(localPath, JSON.stringify(existingAccounts, null, 2), 'utf8');
+      fs.writeFileSync(
+        localPath,
+        JSON.stringify(existingAccounts, null, 2),
+        'utf8',
+      );
       return;
     }
 
@@ -166,7 +200,11 @@ export default class Storage {
       existingMap[newAcc.id] = newAcc;
     }
     const mergedAccounts = Object.values(existingMap);
-    fs.writeFileSync(localPath, JSON.stringify(mergedAccounts, null, 2), 'utf8');
+    fs.writeFileSync(
+      localPath,
+      JSON.stringify(mergedAccounts, null, 2),
+      'utf8',
+    );
   }
 
   getAccount(id: string): Account | null {
@@ -176,8 +214,8 @@ export default class Storage {
       return null;
     }
 
-    let accounts: Account[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
-    let result = accounts.find(account => account.id === id);
+    const accounts: Account[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    const result = accounts.find((account) => account.id === id);
     return result || null;
   }
 
@@ -187,11 +225,11 @@ export default class Storage {
       logger.error('Accounts file not found');
       return [];
     }
-    let accounts: Account[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
-    let title = filter.title?.trim().toLowerCase() || '';
-    let archive = filter.archive ?? false;
+    const accounts: Account[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    const title = filter.title?.trim().toLowerCase() || '';
+    const archive = filter.archive ?? false;
 
-    let result = accounts.filter(account => {
+    const result = accounts.filter((account) => {
       if (title && !account.title.toLowerCase().includes(title)) {
         return false;
       }
@@ -200,7 +238,10 @@ export default class Storage {
         return false;
       }
 
-      if (filter.inBalance && account.inBalance !== filter.inBalance) {
+      if (
+        typeof filter.inBalance === 'boolean' &&
+        account.inBalance !== filter.inBalance
+      ) {
         return false;
       }
 
@@ -225,21 +266,23 @@ export default class Storage {
       return [];
     }
 
-    let transactions: Transaction[] = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    let transactions: Transaction[] = JSON.parse(
+      fs.readFileSync(localPath, 'utf8'),
+    );
 
     if (filter) {
-      transactions = transactions.filter(item => {
+      transactions = transactions.filter((item) => {
         if (filter.startDate) {
-          const transactionDate = createDateWithoutTimeZone(item.date)
+          const transactionDate = createDateWithoutTimeZone(item.date);
           if (filter.startDate > transactionDate) {
-            return false
+            return false;
           }
         }
 
         if (filter.endDate) {
-          const transactionDate = createDateWithoutTimeZone(item.date)
+          const transactionDate = createDateWithoutTimeZone(item.date);
           if (filter.endDate < transactionDate) {
-            return false
+            return false;
           }
         }
 
@@ -267,9 +310,11 @@ export default class Storage {
 
   getMerchant(title: string): Merchant | null {
     const diffFile = join(this.getUserDir(), this.diffFILE);
-    let data = JSON.parse(fs.readFileSync(diffFile, 'utf8'));
-    let array = data.merchant || [];
-    let found = array.find((m: Merchant) => m.title.toLowerCase() === title.toLowerCase());
+    const data = JSON.parse(fs.readFileSync(diffFile, 'utf8'));
+    const array = data.merchant || [];
+    const found = array.find(
+      (m: Merchant) => m.title.toLowerCase() === title.toLowerCase(),
+    );
     return found || null;
   }
 
@@ -279,8 +324,8 @@ export default class Storage {
       logger.error('Diff file not found');
       return [];
     }
-    let data = JSON.parse(fs.readFileSync(localPath, 'utf8'));
-    let tags = data.tag || [];
+    const data = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+    const tags = data.tag || [];
     return tags;
   }
 
@@ -289,7 +334,7 @@ export default class Storage {
     this.checkDirectory(this.getLogsDir());
 
     const logFile = join(this.getLogsDir(), `${filename}-${timestamp}.json`);
-    let str = JSON.stringify(content);
+    const str = JSON.stringify(content);
     fs.writeFileSync(logFile, str, 'utf8');
   }
 }
