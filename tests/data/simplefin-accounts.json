@@ -1,0 +1,46 @@
+{
+  "errlist": [],
+  "connections": [
+    {
+      "conn_id": "CON-1",
+      "name": "Demo Bank",
+      "org_id": "ORG-1",
+      "org_name": "Demo Bank",
+      "org_url": "https://example.com",
+      "sfin_url": "https://example.com/simplefin"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "ACT-1",
+      "name": "Demo Checking",
+      "conn_id": "CON-1",
+      "currency": "USD",
+      "balance": "120.10",
+      "available-balance": "100.10",
+      "balance-date": 1771329600,
+      "transactions": [
+        {
+          "id": "TX-1",
+          "posted": 1771156800,
+          "amount": "-12.34",
+          "description": "Coffee Shop"
+        },
+        {
+          "id": "TX-2",
+          "posted": 1771243200,
+          "amount": "50.00",
+          "description": "Refund"
+        },
+        {
+          "id": "TX-3",
+          "posted": 0,
+          "transacted_at": 1771329600,
+          "amount": "-9.99",
+          "description": "Pending Lunch",
+          "pending": true
+        }
+      ]
+    }
+  ]
+}

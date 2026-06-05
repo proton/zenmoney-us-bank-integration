@@ -14,6 +14,7 @@ import {
 import { type Account, type BankTransaction } from './typing.ts';
 import { compareForBank } from './comparing.ts';
 import { createDateWithoutTimeZone } from './date.ts';
+import { dryRunPrefix, isDryRun } from './dry-run.ts';
 
 export class CompareTransactionsWithBank {
   async compare(zen: Zenmoney, accountId: string, filePath: string) {
@@ -70,6 +71,13 @@ export class CompareTransactionsWithBank {
 
     if (missingInZenmoney.length === 0) {
       console.log('No missing transactions to add to Zenmoney.');
+      return;
+    }
+
+    if (isDryRun()) {
+      logger.log(
+        `${dryRunPrefix()} ${missingInZenmoney.length} transactions would be added to Zenmoney.`,
+      );
       return;
     }
 

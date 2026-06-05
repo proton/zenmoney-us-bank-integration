@@ -34,6 +34,20 @@ node --experimental-transform-types --env-file=.env ./src/main.ts
 npm start
 ```
 
+### Preview without changing ZenMoney
+
+Set `DRY_RUN=true` to preview transactions that would be added without sending
+ZenMoney update payloads:
+
+```bash
+DRY_RUN=true npm start
+```
+
+In dry-run mode, import flows still compare and print the transactions they
+would add, but they do not call ZenMoney with transaction/account updates.
+Startup may still log in and download the latest ZenMoney diff into the local
+`zenmoney-content/` cache.
+
 ### Sync transactions from SimpleFIN
 
 SimpleFIN sync uses the interactive CLI menu item
@@ -63,6 +77,7 @@ ZEN_PWD="password"
 SIMPLEFIN_ACCESS_URL="https://username:password@bridge.simplefin.org/simplefin"
 SIMPLEFIN_LOOKBACK_DAYS="30"
 SIMPLEFIN_INCLUDE_PENDING="false"
+DRY_RUN="false"
 ```
 
 On the first SimpleFIN sync, the CLI asks how each SimpleFIN account maps to a

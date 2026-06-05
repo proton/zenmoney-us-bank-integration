@@ -28,6 +28,7 @@ compile output by default.
 - Format check: `npm run format:check`
 - Format source and tests: `npm run format`
 - Start the interactive CLI: `npm start`
+- Preview update flows without sending ZenMoney changes: `DRY_RUN=true npm start`
 
 Use `npm test` for parser, converter, storage, and comparison changes. Use
 `npm run lint` when touching TypeScript broadly or changing imports.
@@ -51,6 +52,10 @@ SimpleFIN uses `SIMPLEFIN_ACCESS_URL` for normal syncs. That URL embeds Basic
 Auth credentials and must be treated like a password. `SIMPLEFIN_SETUP_TOKEN` is
 only a one-time fallback for claiming an access URL.
 
+`DRY_RUN=true` prevents ZenMoney update payloads from being sent. It does not
+prevent startup login/diff download or local cache reads/writes from read-only
+sync calls.
+
 ## Coding Style
 
 - Use two spaces, single quotes, and the existing Prettier/ESLint setup.
@@ -59,6 +64,8 @@ only a one-time fallback for claiming an access URL.
 - Keep tests based on `node:test` and `node:assert/strict`.
 - Preserve the current transaction/date semantics unless the change explicitly
   asks for a behavior change.
+- New flows that would create or update ZenMoney data must respect
+  `DRY_RUN=true`; prefer routing writes through `Zenmoney.syncDiff`.
 - For money comparison, prefer integer cents or existing helper logic over raw
   floating-point equality in new matching code.
 

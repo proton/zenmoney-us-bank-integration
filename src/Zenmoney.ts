@@ -1,5 +1,6 @@
 import Storage from './utils/storage.ts';
 import { logger } from './utils/logger.ts';
+import { dryRunPrefix, isDryRun } from './utils/dry-run.ts';
 import type {
   Account,
   AccountFilter,
@@ -101,6 +102,14 @@ export default class Zenmoney {
     if (!this.user) {
       throw new Error('Not logged in');
     }
+
+    if (updateData && isDryRun()) {
+      logger.log(
+        `${dryRunPrefix()} skipping ZenMoney update payload with ${updateData.transactions.length} transactions and ${updateData.accounts.length} accounts.`,
+      );
+      return;
+    }
+
     const serverTimestamp = (this.user && this.user.serverTimestamp) || 0;
     const payload: SyncDiffPayload = {
       serverTimestamp: serverTimestamp,

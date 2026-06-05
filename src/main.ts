@@ -7,6 +7,7 @@ import { CompareTwoUserAccounts } from './utils/compare-two-user-accounts.ts';
 import { CreateFromJSON } from './utils/create-from-json.ts';
 import { normalizePath } from './utils/path.ts';
 import { SyncSimpleFin } from './utils/sync-simplefin.ts';
+import { dryRunPrefix, isDryRun } from './utils/dry-run.ts';
 
 class Main {
   private zenmoney: Zenmoney;
@@ -23,6 +24,12 @@ class Main {
   }
 
   async setup() {
+    if (isDryRun()) {
+      logger.log(
+        `${dryRunPrefix()} enabled. ZenMoney update payloads will not be sent.`,
+      );
+    }
+
     if (!this.zenmoney.canSkipLogin()) {
       await this.login();
     }

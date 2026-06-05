@@ -7,6 +7,7 @@ import {
   convertAccountToUpdate,
 } from './converter.ts';
 import { logger } from './logger.ts';
+import { dryRunPrefix, isDryRun } from './dry-run.ts';
 import type { TransactionUpdateType, Account } from './typing.ts';
 
 type JSONTransaction = {
@@ -130,6 +131,18 @@ export class CreateFromJSON {
       return;
     }
 
+    logger.debug(
+      'Transactions prepared from JSON:\n',
+      transactionsForAdd.map(debugStringForUpdateTransaction).join('\n'),
+    );
+
+    if (isDryRun()) {
+      logger.log(
+        `${dryRunPrefix()} ${transactionsForAdd.length} transactions would be added to Zenmoney.`,
+      );
+      return;
+    }
+
     const shouldAddTransactions = await this.askUserToAddTransactions();
     if (!shouldAddTransactions) {
       logger.log('Skipping adding transactions to Zenmoney.');
@@ -156,4 +169,10 @@ export class CreateFromJSON {
 
     return choice === 'yes';
   }
+}
+
+function debugStringForUpdateTransaction(tx: TransactionUpdateType): string {
+  const amount = tx.income > 0 ? tx.income : -tx.outcome;
+  const comment = (tx.comment ?? '').trim().replaceAll('\n', '\\n ');
+  return `${tx.date} ${amount}, ${comment}`;
 }

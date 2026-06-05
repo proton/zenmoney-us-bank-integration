@@ -16,6 +16,7 @@ import {
   getDateTwoWeeksAgo,
 } from './date.ts';
 import Zenmoney from '../zenmoney.ts';
+import { dryRunPrefix, isDryRun } from './dry-run.ts';
 
 export type UserAccountsComparisonResult = {
   missed: Transaction[];
@@ -244,6 +245,13 @@ export class CompareTwoUserAccounts {
     );
 
     if (missed.length === 0 || !accountIdForMissedTransactions) {
+      return;
+    }
+
+    if (isDryRun()) {
+      logger.log(
+        `${dryRunPrefix()} ${missed.length} missed user-account transactions would be used to create Zenmoney entries.`,
+      );
       return;
     }
 
