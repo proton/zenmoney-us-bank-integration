@@ -26,6 +26,7 @@ or create environment variables
 cat <<EOF > .env
 ZEN_USER="username"
 ZEN_PWD="password"
+# SIMPLEFIN_ACCESS_URL="https://username:password@bridge.simplefin.org/simplefin"
 EOF
 
 node --experimental-transform-types --env-file=.env ./src/main.ts
@@ -33,10 +34,55 @@ node --experimental-transform-types --env-file=.env ./src/main.ts
 npm start
 ```
 
+### Sync transactions from SimpleFIN
+
+SimpleFIN sync uses the interactive CLI menu item
+`🔗 Sync transactions from SimpleFIN`.
+
+For the first run, put your one-time SimpleFIN Setup Token into `.env`:
+
+```bash
+SIMPLEFIN_SETUP_TOKEN="base64-setup-token"
+```
+
+Then run:
+
+```bash
+npm start
+```
+
+Select `🔗 Sync transactions from SimpleFIN`. The app will claim the Setup Token
+and print a `SIMPLEFIN_ACCESS_URL="..."` line. Save that line in `.env` and
+remove `SIMPLEFIN_SETUP_TOKEN`; setup tokens are one-time use.
+
+For normal use, `.env` should contain:
+
+```bash
+ZEN_USER="username"
+ZEN_PWD="password"
+SIMPLEFIN_ACCESS_URL="https://username:password@bridge.simplefin.org/simplefin"
+SIMPLEFIN_LOOKBACK_DAYS="30"
+SIMPLEFIN_INCLUDE_PENDING="false"
+```
+
+On the first SimpleFIN sync, the CLI asks how each SimpleFIN account maps to a
+ZenMoney account. The mapping is saved locally to
+`zenmoney-content/<ZEN_USER>/simplefin-map.json`.
+
+Notes:
+
+- `SIMPLEFIN_ACCESS_URL` contains Basic Auth credentials. Keep it private and do
+  not commit it.
+- Pending transactions are skipped by default to avoid duplicates when pending
+  charges later post with a final amount.
+- The SimpleFIN Bridge is intended for daily syncs. Keep lookback windows at 90
+  days or less.
+- Only USD SimpleFIN accounts are supported for import right now.
+
 ## TODO:
 - [x] Increase test coverage (`npm test`)
 - [x] CLI Menu or UI (to select File and link with Bank account)
-- [ ] Investigate `simplefin.org` sync option
+- [x] Sync transactions with `simplefin.org`
 - [ ] Setup e2e for getting balance changes (using Cypress, Playwright, Puppeteer)
 
 ## Integration
@@ -48,16 +94,15 @@ npm start
 - SoFi - [link](https://www.sofi.com/my/money/account/more/export-transaction-history) -> Select Account -> Select date range -> press "Export"
 - Apple Card - download CSV from Apple wallet app -> Balance Details -> Select last Statement -> press "Export Transactions"
 - City - download CSV from [link](https://online.citi.com/US/ag/dashboard/credit-card) -> Your Activity -> Download -> select "CSV"
+- SimpleFIN - use the interactive CLI sync with `SIMPLEFIN_ACCESS_URL`.
 
 ## Other integration options
 - [Plaid](https://plaid.com) - can be opened for personal use.
   - Balance: 0.10$ per call
   - Transactions: $0.30 per connected account/month
   - Transactions Refresh: $0.12 per successful call
-- [simplefin](https://beta-bridge.simplefin.org) - haven't tested and found that on Reddit.
-  - Use [MX](https://www.mx.com/) for connecting to financial institutions.
-  - Connect up to 25 institutions
-  - $1.50 per month, or $15 per year
 
 ## Usefull links
 - [ZenMoney API documentation](https://github.com/zenmoney/ZenPlugins/wiki/ZenMoney-API)
+- [SimpleFIN Protocol](https://www.simplefin.org/protocol.html)
+- [SimpleFIN Bridge Developer Guide](https://beta-bridge.simplefin.org/info/developers)

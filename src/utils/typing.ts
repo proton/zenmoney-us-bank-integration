@@ -138,6 +138,8 @@ export type BankTransaction = {
   comment: string;
 };
 
+export type SimpleFinAccountMapping = Record<string, string>;
+
 export type DiffUpdateData = {
   transactions: TransactionUpdateType[];
   accounts: AccountUpdateType[];

@@ -101,3 +101,14 @@ test('getAccounts combines explicit archive and inBalance filters', () => {
     ['Alpha Checking'],
   );
 });
+
+test('saves and reads SimpleFIN account mappings', () => {
+  const mapping = {
+    'CON-1:ACT-1': '1',
+    'CON-2:ACT-9': '4',
+  };
+
+  storage.saveSimpleFinMappings(mapping);
+
+  assert.deepEqual(storage.getSimpleFinMappings(), mapping);
+});

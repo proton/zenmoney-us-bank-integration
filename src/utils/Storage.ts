@@ -8,6 +8,7 @@ import type {
   AccountFilter,
   CategoryTag,
   Merchant,
+  SimpleFinAccountMapping,
   StorageFilter,
   Transaction,
   UserModel,
@@ -19,6 +20,7 @@ export default class Storage {
   userFile = 'user.json';
   transactions = 'transactions.json';
   accounts = 'accounts.json';
+  simpleFinMap = 'simplefin-map.json';
   logsFolder = 'logs';
 
   constructor(username: string) {
@@ -327,6 +329,21 @@ export default class Storage {
     const data = JSON.parse(fs.readFileSync(localPath, 'utf8'));
     const tags = data.tag || [];
     return tags;
+  }
+
+  getSimpleFinMappings(): SimpleFinAccountMapping {
+    const localPath = join(this.getUserDir(), this.simpleFinMap);
+    if (!fs.existsSync(localPath)) {
+      return {};
+    }
+
+    return JSON.parse(fs.readFileSync(localPath, 'utf8'));
+  }
+
+  saveSimpleFinMappings(mapping: SimpleFinAccountMapping) {
+    this.checkDirectory();
+    const localPath = join(this.getUserDir(), this.simpleFinMap);
+    fs.writeFileSync(localPath, JSON.stringify(mapping, null, 2), 'utf8');
   }
 
   saveLog(filename: string, content: object) {

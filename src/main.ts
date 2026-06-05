@@ -6,6 +6,7 @@ import { CompareTransactionsWithBank } from './utils/compare-transactions-with-b
 import { CompareTwoUserAccounts } from './utils/compare-two-user-accounts.ts';
 import { CreateFromJSON } from './utils/create-from-json.ts';
 import { normalizePath } from './utils/path.ts';
+import { SyncSimpleFin } from './utils/sync-simplefin.ts';
 
 class Main {
   private zenmoney: Zenmoney;
@@ -111,6 +112,15 @@ class Main {
     }
   }
 
+  async syncWithSimpleFin() {
+    const simpleFinSync = new SyncSimpleFin(this.zenmoney);
+    try {
+      await simpleFinSync.start();
+    } catch (error) {
+      logger.error('Error syncing transactions from SimpleFIN:', error);
+    }
+  }
+
   async showMenu() {
     const { action } = await inquirer.prompt([
       {
@@ -130,6 +140,10 @@ class Main {
             name: '👥 Compare and sync with another user',
             value: 'syncWithAnotherUser',
           },
+          {
+            name: '🔗 Sync transactions from SimpleFIN',
+            value: 'syncWithSimpleFin',
+          },
           { name: '📋 Create transactions from JSON', value: 'createFromJson' },
           { name: 'Exit', value: 'exit' },
         ],
@@ -147,6 +161,10 @@ class Main {
         break;
       case 'syncWithAnotherUser':
         await this.syncWithAnotherUser();
+        await this.showMenu();
+        break;
+      case 'syncWithSimpleFin':
+        await this.syncWithSimpleFin();
         await this.showMenu();
         break;
       case 'createFromJson':

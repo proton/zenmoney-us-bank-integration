@@ -9,6 +9,7 @@ US bank transactions with ZenMoney.
 - ZenMoney API wrapper: `src/Zenmoney.ts`
 - Local data cache: `src/utils/Storage.ts`, stored under `zenmoney-content/<username>`
 - Bank import/parsing: `src/utils/qif2json.ts`, `src/utils/csv-parser.ts`, `src/utils/converter.ts`
+- SimpleFIN sync: `src/utils/simplefin.ts`, `src/utils/sync-simplefin.ts`
 - Reconciliation logic: `src/utils/comparing.ts`,
   `src/utils/compare-transactions-with-bank.ts`,
   `src/utils/compare-two-user-accounts.ts`
@@ -46,6 +47,10 @@ Credentials are read from `ZEN_USER` and `ZEN_PWD`, usually through `.env`.
 Do not commit real credentials, downloaded ZenMoney content, or generated logs.
 The ignored local data directory is `zenmoney-content/`.
 
+SimpleFIN uses `SIMPLEFIN_ACCESS_URL` for normal syncs. That URL embeds Basic
+Auth credentials and must be treated like a password. `SIMPLEFIN_SETUP_TOKEN` is
+only a one-time fallback for claiming an access URL.
+
 ## Coding Style
 
 - Use two spaces, single quotes, and the existing Prettier/ESLint setup.
@@ -60,6 +65,15 @@ The ignored local data directory is `zenmoney-content/`.
 ## Domain Notes
 
 - Bank file imports currently support QIF and CSV.
+- SimpleFIN imports fetch `/accounts?version=2`, convert account transactions
+  into `BankTransaction[]`, and reuse the existing `compareForBank` flow.
+- SimpleFIN account mappings are saved in
+  `zenmoney-content/<username>/simplefin-map.json` using keys formatted as
+  `<conn_id>:<account.id>`.
+- SimpleFIN pending transactions are skipped by default; only include them when
+  explicitly requested.
+- SimpleFIN Bridge requests should use windows of 90 days or less.
+- Only USD SimpleFIN accounts are supported for import right now.
 - CSV parsing infers date, description/name/payee, and amount/debit columns.
 - Some bank CSV exports need sign inversion based on the ZenMoney account title
   (`amex`, `american express`, `discover`, `city`, `apple`).
@@ -74,8 +88,14 @@ The ignored local data directory is `zenmoney-content/`.
 
 - Do not run `npm start` or call real ZenMoney sync flows unless the task
   explicitly requires interacting with the real account/API.
+- Do not commit or persist `SIMPLEFIN_ACCESS_URL` outside `.env`; it contains
+  read-only financial-data credentials. The only intentional display is the
+  one-time claim result that tells the user what to add to `.env`.
+- Do not store `SIMPLEFIN_SETUP_TOKEN` after it has been claimed.
 - Keep normal tests offline and deterministic.
 - Do not modify fixture files in `tests/data/` unless the parser behavior or
   expected bank format intentionally changes.
 - If adding a supported bank format, include a fixture and a parser test that
   documents sign conventions and date/amount parsing.
+- If changing SimpleFIN parsing or request construction, update
+  `tests/simplefin.test.ts` and keep network calls mocked.
